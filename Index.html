@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Payment App</title>
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --positive: #10B981;
+            --negative: #EF4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            height: 800px;
+            max-height: 100vh;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+        }
+
+        header h1 {
+            font-size: 20px;
+            color: var(--text-main);
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: white;
+            margin: 0 24px;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .balance-card p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .balance-card h2 {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 24px;
+            gap: 12px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #E5E7EB;
+        }
+
+        .action-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background-color: #4338CA;
+        }
+
+        /* Send Money Form */
+        .send-form-section {
+            display: none;
+            padding: 0 24px 24px 24px;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .send-form-section.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Transactions */
+        .recent-transactions {
+            padding: 0 24px 24px 24px;
+        }
+
+        .recent-transactions h3 {
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        .transaction-list {
+            list-style: none;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .tx-info strong {
+            display: block;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .tx-info span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .tx-amount {
+            font-weight: bold;
+        }
+
+        .tx-amount.positive {
+            color: var(--positive);
+        }
+
+        .tx-amount.negative {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>FastPay</h1>
+            <div class="profile-icon">JD</div>
+        </header>
+
+        <div class="balance-card">
+            <p>Available Balance</p>
+            <h2 id="current-balance">$1,250.00</h2>
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-btn primary" onclick="toggleSendForm()">Send</button>
+            <button class="action-btn">Request</button>
+            <button class="action-btn">Top Up</button>
+        </div>
+
+        <div id="send-form" class="send-form-section">
+            <div class="input-group">
+                <input type="text" id="recipient" placeholder="@username or email">
+            </div>
+            <div class="input-group">
+                <input type="number" id="amount" placeholder="Amount ($)">
+            </div>
+            <div class="action-buttons" style="padding: 0;">
+                <button class="action-btn primary" onclick="processPayment()">Confirm</button>
+                <button class="action-btn" onclick="toggleSendForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div class="recent-transactions">
+            <h3>Recent Transactions</h3>
+            <ul class="transaction-list" id="tx-list">
+                <li class="transaction-item">
+                    <div class="tx-info">
+                        <strong>Coffee Shop</strong>
+                        <span>Today, 8:45 AM</span>
+                    </div>
+                    <div class="tx-amount negative">-$4.50</div>
+                </li>
+                <li class="transaction-item">
+                    <div class="tx-info">
+                        <strong>Salary Deposit</strong>
+                        <span>Yesterday, 9:00 AM</span>
+                    </div>
+                    <div class="tx-amount positive">+$1,500.00</div>
+                </li>
+                <li class="transaction-item">
+                    <div class="tx-info">
+                        <strong>Netflix Subscription</strong>
+                        <span>May 1, 2026</span>
+                    </div>
+                    <div class="tx-amount negative">-$15.99</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let balance = 1250.00;
+
+        // Toggle the visibility of the Send Money form
+        function toggleSendForm() {
+            const form = document.getElementById('send-form');
+            form.classList.toggle('active');
+            
+            // Clear inputs when closing
+            if (!form.classList.contains('active')) {
+                document.getElementById('recipient').value = '';
+                document.getElementById('amount').value = '';
+            }
+        }
+
+        // Process a mockup payment
+        function processPayment() {
+            const recipient = document.getElementById('recipient').value;
+            const amountInput = document.getElementById('amount').value;
+            const amount = parseFloat(amountInput);
+
+            if (!recipient || isNaN(amount) || amount <= 0) {
+                alert("Please enter a valid recipient and amount.");
+                return;
+            }
+
+            if (amount > balance) {
+                alert("Insufficient funds!");
+                return;
+            }
+
+            // Deduct balance
+            balance -= amount;
+            document.getElementById('current-balance').innerText = '$' + balance.toFixed(2);
+
+            // Create new transaction element
+            const txList = document.getElementById('tx-list');
+            const newTx = document.createElement('li');
+            newTx.className = 'transaction-item';
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            newTx.innerHTML = `
+                <div class="tx-info">
+                    <strong>Sent to ${recipient}</strong>
+                    <span>Just now</span>
+                </div>
+                <div class="tx-amount negative">-$${amount.toFixed(2)}</div>
+            `;
+
+            // Insert at the top of the list
+            txList.insertBefore(newTx, txList.firstChild);
+
+            // Show success message and close form
+            alert(`Successfully sent $${amount.toFixed(2)} to ${recipient}`);
+            toggleSendForm();
+        }
+    </script>
+</body>
+</html>
